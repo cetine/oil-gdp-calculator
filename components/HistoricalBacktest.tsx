@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { COLORS } from "@/lib/colors";
 import { COUNTRIES } from "@/lib/countries";
 import { calculateImpact } from "@/lib/calculate";
@@ -8,6 +8,15 @@ import { HISTORICAL_SHOCKS, SHOCK_COMMENTS } from "@/lib/historicalShocks";
 import type { HistoricalShock } from "@/lib/historicalShocks";
 
 type CountryKey = "usa" | "de" | "fr" | "uk" | "cn" | "eu";
+
+// WCAG AA accessible colors (4.5:1+ contrast on white)
+// Darkened from COLORS originals to pass small-text readability
+const TEXT_COLORS = {
+  negative: "#a8402b",  // darkened from #c45a42, 5.5:1
+  positive: "#4e6136",  // darkened from #788c5d, 6.5:1
+  orange: "#b5512e",    // darkened from #d97757, 5.2:1
+  muted: "#6b6961",     // darkened from #b0aea5, 4.9:1
+} as const;
 
 const COUNTRY_LABELS: Record<CountryKey, string> = {
   usa: "USA",
@@ -19,18 +28,18 @@ const COUNTRY_LABELS: Record<CountryKey, string> = {
 };
 
 function getAccuracyColor(modelValue: number, realValue: number | null): string {
-  if (realValue === null) return COLORS.midGray;
+  if (realValue === null) return TEXT_COLORS.muted;
   const sameDirection =
     (modelValue >= 0 && realValue >= 0) || (modelValue < 0 && realValue < 0);
-  if (!sameDirection) return COLORS.negative;
+  if (!sameDirection) return TEXT_COLORS.negative;
   const ratio =
     Math.abs(realValue) > 0.01
       ? Math.abs(modelValue) / Math.abs(realValue)
       : Math.abs(modelValue) < 0.01
         ? 1
         : 10;
-  if (ratio >= 0.5 && ratio <= 2.0) return COLORS.positive;
-  return COLORS.orange;
+  if (ratio >= 0.5 && ratio <= 2.0) return TEXT_COLORS.positive;
+  return TEXT_COLORS.orange;
 }
 
 function getAccuracyLabel(modelValue: number, realValue: number | null): string {
@@ -49,7 +58,7 @@ function getAccuracyLabel(modelValue: number, realValue: number | null): string 
 }
 
 function ShockCard({ shock }: { shock: HistoricalShock }) {
-  const changeColor = shock.priceChange > 0 ? COLORS.negative : COLORS.positive;
+  const changeColor = shock.priceChange > 0 ? TEXT_COLORS.negative : TEXT_COLORS.positive;
   const comment = SHOCK_COMMENTS[shock.id] || "";
 
   const countryKeys: CountryKey[] = ["usa", "de", "eu", "fr", "uk", "cn"];
@@ -69,7 +78,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
     fontWeight: 700,
     letterSpacing: 1,
     textTransform: "uppercase",
-    color: COLORS.midGray,
+    color: TEXT_COLORS.muted,
     padding: "6px 5px",
     textAlign: "right",
     borderBottom: `2px solid ${COLORS.lightGray}`,
@@ -122,7 +131,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
               fontFamily: "var(--font-poppins), Arial, sans-serif",
               fontSize: 11,
               fontWeight: 600,
-              color: COLORS.midGray,
+              color: TEXT_COLORS.muted,
               marginBottom: 6,
             }}
           >
@@ -132,7 +141,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
             style={{
               fontFamily: "var(--font-lora), Georgia, serif",
               fontSize: 12,
-              color: COLORS.midGray,
+              color: TEXT_COLORS.muted,
               lineHeight: 1.5,
             }}
           >
@@ -166,7 +175,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
             style={{
               fontFamily: "var(--font-lora), Georgia, serif",
               fontSize: 12,
-              color: COLORS.midGray,
+              color: TEXT_COLORS.muted,
               marginTop: 4,
             }}
           >
@@ -199,7 +208,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
                   fontSize: 10,
                   letterSpacing: 1,
                   textTransform: "uppercase" as const,
-                  color: COLORS.orange,
+                  color: TEXT_COLORS.orange,
                 }}
               >
                 Modell
@@ -208,7 +217,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
                 const val = modelPredictions[key];
                 const realVal = shock.actualGdpImpacts[key];
                 if (val === undefined) {
-                  return <td key={key} style={{ ...dataCell, color: COLORS.midGray }}>-</td>;
+                  return <td key={key} style={{ ...dataCell, color: TEXT_COLORS.muted }}>-</td>;
                 }
                 const color = getAccuracyColor(val, realVal);
                 return (
@@ -237,12 +246,12 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
                 const val = shock.actualGdpImpacts[key];
                 if (val === null) {
                   return (
-                    <td key={key} style={{ ...dataCell, color: COLORS.midGray, fontStyle: "italic" }}>
+                    <td key={key} style={{ ...dataCell, color: TEXT_COLORS.muted, fontStyle: "italic" }}>
                       k.A.
                     </td>
                   );
                 }
-                const valColor = val < 0 ? COLORS.negative : COLORS.positive;
+                const valColor = val < 0 ? TEXT_COLORS.negative : TEXT_COLORS.positive;
                 return (
                   <td key={key} style={{ ...dataCell, color: valColor, fontWeight: 600 }}>
                     {val > 0 ? "+" : ""}{val.toFixed(1)}%
@@ -260,7 +269,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
                   fontSize: 9,
                   letterSpacing: 1,
                   textTransform: "uppercase" as const,
-                  color: COLORS.midGray,
+                  color: TEXT_COLORS.muted,
                   borderBottom: "none",
                 }}
               >
@@ -317,7 +326,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
               fontWeight: 700,
               letterSpacing: 1,
               textTransform: "uppercase" as const,
-              color: COLORS.orange,
+              color: TEXT_COLORS.orange,
               marginRight: 8,
             }}
           >
@@ -333,7 +342,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
           marginTop: 10,
           fontFamily: "var(--font-lora), Georgia, serif",
           fontSize: 10,
-          color: COLORS.midGray,
+          color: TEXT_COLORS.muted,
           fontStyle: "italic",
         }}
       >
@@ -344,50 +353,83 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
 }
 
 export default function HistoricalBacktest() {
+  const [open, setOpen] = useState(false);
+
   return (
     <div style={{ marginBottom: 32 }}>
-      <h2
+      <button
+        onClick={() => setOpen(!open)}
         style={{
           fontFamily: "var(--font-poppins), Arial, sans-serif",
-          fontSize: 18,
-          fontWeight: 700,
+          fontSize: 12,
+          fontWeight: 600,
           color: COLORS.dark,
-          marginBottom: 4,
+          backgroundColor: "white",
+          border: `1px solid ${COLORS.lightGray}`,
+          borderRadius: 8,
+          padding: "14px 20px",
+          cursor: "pointer",
+          width: "100%",
+          textAlign: "left" as const,
+          boxShadow: "0 1px 4px rgba(20,20,19,0.04)",
+          display: "flex",
+          alignItems: "center",
+          gap: 10,
         }}
       >
-        Modell vs. Realitat: Historische Olschocks
-      </h2>
-      <p
-        style={{
-          fontFamily: "var(--font-lora), Georgia, serif",
-          fontSize: 14,
-          color: COLORS.midGray,
-          marginBottom: 20,
-          lineHeight: 1.5,
-        }}
-      >
-        Was hatte unser Modell vorhergesagt, und was ist wirklich passiert?
-      </p>
+        <span style={{ fontSize: 10, color: TEXT_COLORS.muted }}>
+          {open ? "\u25BC" : "\u25B6"}
+        </span>
+        <span>Modell vs. Realitat: Historische Olschocks</span>
+        <span
+          style={{
+            marginLeft: "auto",
+            fontSize: 10,
+            fontWeight: 600,
+            letterSpacing: 1,
+            textTransform: "uppercase" as const,
+            color: TEXT_COLORS.muted,
+          }}
+        >
+          6 SZENARIEN
+        </span>
+      </button>
 
-      {HISTORICAL_SHOCKS.map((shock) => (
-        <ShockCard key={shock.id} shock={shock} />
-      ))}
+      {open && (
+        <div style={{ marginTop: 12 }}>
+          <p
+            style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: 14,
+              color: TEXT_COLORS.muted,
+              marginBottom: 20,
+              lineHeight: 1.5,
+            }}
+          >
+            Was hatte unser Modell vorhergesagt, und was ist wirklich passiert?
+          </p>
 
-      <div
-        style={{
-          fontFamily: "var(--font-lora), Georgia, serif",
-          fontSize: 11,
-          color: COLORS.midGray,
-          fontStyle: "italic",
-          lineHeight: 1.6,
-          padding: "12px 0",
-          borderTop: `1px solid ${COLORS.lightGray}`,
-        }}
-      >
-        Hinweis: Die Modellvorhersagen verwenden die heutigen Landerparameter (Verbrauch, BIP, Importabhangigkeit)
-        als Annaherung. Die tatsachlichen Werte waren zum Zeitpunkt der Schocks teilweise deutlich anders.
-        Die Kommentare erklaren jeweils die wichtigsten Abweichungsursachen.
-      </div>
+          {HISTORICAL_SHOCKS.map((shock) => (
+            <ShockCard key={shock.id} shock={shock} />
+          ))}
+
+          <div
+            style={{
+              fontFamily: "var(--font-lora), Georgia, serif",
+              fontSize: 11,
+              color: TEXT_COLORS.muted,
+              fontStyle: "italic",
+              lineHeight: 1.6,
+              padding: "12px 0",
+              borderTop: `1px solid ${COLORS.lightGray}`,
+            }}
+          >
+            Hinweis: Die Modellvorhersagen verwenden die heutigen Landerparameter (Verbrauch, BIP, Importabhangigkeit)
+            als Annaherung. Die tatsachlichen Werte waren zum Zeitpunkt der Schocks teilweise deutlich anders.
+            Die Kommentare erklaren jeweils die wichtigsten Abweichungsursachen.
+          </div>
+        </div>
+      )}
     </div>
   );
 }
