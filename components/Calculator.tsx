@@ -10,6 +10,7 @@ import PriceSummary from "./PriceSummary";
 import Chart from "./Chart";
 import CountryCard from "./CountryCard";
 import ModelPanel from "./ModelPanel";
+import HistoricalBacktest from "./HistoricalBacktest";
 
 export default function Calculator() {
   const [oilPriceChange, setOilPriceChange] = useState(30);
@@ -169,6 +170,9 @@ export default function Calculator() {
             );
           })}
         </div>
+
+        {/* Historical Backtest */}
+        <HistoricalBacktest />
 
         {/* Model Panel */}
         <ModelPanel baseOilPrice={baseOilPrice} />

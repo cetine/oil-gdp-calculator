@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { COLORS } from "@/lib/colors";
 import { COUNTRIES } from "@/lib/countries";
 import { calculateImpact } from "@/lib/calculate";
+import { MODEL_SOURCES } from "@/lib/modelSources";
 
 interface ModelPanelProps {
   baseOilPrice: number;
@@ -113,7 +114,7 @@ export default function ModelPanel({ baseOilPrice }: ModelPanelProps) {
             </div>
             <div>
               <span style={{ color: COLORS.orange, fontWeight: 600 }}>Multiplikator</span>{" "}
-              = Zweitrundeneffekte (1.5-2.5)
+              = Zweitrundeneffekte, 1.5 bis 2.5 (IWF WP/17/15, Obstfeld/Arezki 2017)
             </div>
           </div>
 
@@ -155,9 +156,71 @@ export default function ModelPanel({ baseOilPrice }: ModelPanelProps) {
             </table>
           </div>
 
+          {/* Sources and methodology */}
           <div
             style={{
-              marginTop: 20,
+              marginTop: 24,
+              padding: 16,
+              backgroundColor: COLORS.light,
+              border: `1px solid ${COLORS.lightGray}`,
+              borderRadius: 8,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "var(--font-poppins), Arial, sans-serif",
+                fontSize: 11,
+                fontWeight: 600,
+                letterSpacing: 2,
+                textTransform: "uppercase" as const,
+                color: COLORS.midGray,
+                marginBottom: 14,
+              }}
+            >
+              QUELLEN UND METHODIK
+            </div>
+
+            {Object.values(MODEL_SOURCES).map((entry, i) => (
+              <div
+                key={i}
+                style={{
+                  marginBottom: i < Object.values(MODEL_SOURCES).length - 1 ? 14 : 0,
+                  paddingBottom: i < Object.values(MODEL_SOURCES).length - 1 ? 14 : 0,
+                  borderBottom:
+                    i < Object.values(MODEL_SOURCES).length - 1
+                      ? `1px solid ${COLORS.lightGray}`
+                      : "none",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: 12,
+                    color: COLORS.dark,
+                    lineHeight: 1.6,
+                    marginBottom: 4,
+                  }}
+                >
+                  {entry.text}
+                </div>
+                <div
+                  style={{
+                    fontFamily: "var(--font-lora), Georgia, serif",
+                    fontSize: 11,
+                    color: COLORS.midGray,
+                    fontStyle: "italic",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {entry.source}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div
+            style={{
+              marginTop: 16,
               paddingTop: 12,
               borderTop: `1px solid ${COLORS.lightGray}`,
               fontFamily: "var(--font-lora), Georgia, serif",
@@ -165,8 +228,7 @@ export default function ModelPanel({ baseOilPrice }: ModelPanelProps) {
               color: COLORS.midGray,
             }}
           >
-            Quellen: IWF World Economic Outlook, OECD Economic Surveys, EIA International Energy Statistics (2024).
-            Multiplikatoren basieren auf akademischer Literatur (Hamilton 2003, Kilian 2009, Blanchard/Gali 2010).
+            Parameterdaten: IWF World Economic Outlook, OECD Economic Surveys, EIA International Energy Statistics (2024).
           </div>
         </div>
       )}
