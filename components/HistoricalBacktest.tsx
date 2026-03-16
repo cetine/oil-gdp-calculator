@@ -9,13 +9,14 @@ import type { HistoricalShock } from "@/lib/historicalShocks";
 
 type CountryKey = "usa" | "de" | "fr" | "uk" | "cn" | "eu";
 
-// WCAG AA accessible colors (4.5:1+ contrast on white)
-// Darkened from COLORS originals to pass small-text readability
+// Accuracy colors: 3 distinct hues, all WCAG AA on white
 const TEXT_COLORS = {
-  negative: "#a8402b",  // darkened from #c45a42, 5.5:1
-  positive: "#4e6136",  // darkened from #788c5d, 6.5:1
-  orange: "#b5512e",    // darkened from #d97757, 5.2:1
-  muted: "#6b6961",     // darkened from #b0aea5, 4.9:1
+  good: "#3d6b35",       // forest green, 6.3:1 - "Gute Ubereinstimmung"
+  partial: "#3b6d8c",    // steel blue, 5.6:1 - "Richtung stimmt"
+  bad: "#9b2c2c",        // crimson, 7.5:1 - "Nicht anwendbar"
+  negative: "#9b2c2c",   // alias for value coloring
+  positive: "#3d6b35",   // alias for value coloring
+  muted: "#6b6961",      // neutral gray, 5.5:1
 } as const;
 
 const COUNTRY_LABELS: Record<CountryKey, string> = {
@@ -31,15 +32,15 @@ function getAccuracyColor(modelValue: number, realValue: number | null): string 
   if (realValue === null) return TEXT_COLORS.muted;
   const sameDirection =
     (modelValue >= 0 && realValue >= 0) || (modelValue < 0 && realValue < 0);
-  if (!sameDirection) return TEXT_COLORS.negative;
+  if (!sameDirection) return TEXT_COLORS.bad;
   const ratio =
     Math.abs(realValue) > 0.01
       ? Math.abs(modelValue) / Math.abs(realValue)
       : Math.abs(modelValue) < 0.01
         ? 1
         : 10;
-  if (ratio >= 0.5 && ratio <= 2.0) return TEXT_COLORS.positive;
-  return TEXT_COLORS.orange;
+  if (ratio >= 0.5 && ratio <= 2.0) return TEXT_COLORS.good;
+  return TEXT_COLORS.partial;
 }
 
 function getAccuracyLabel(modelValue: number, realValue: number | null): string {
@@ -208,7 +209,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
                   fontSize: 10,
                   letterSpacing: 1,
                   textTransform: "uppercase" as const,
-                  color: TEXT_COLORS.orange,
+                  color: TEXT_COLORS.partial,
                 }}
               >
                 Modell
@@ -326,7 +327,7 @@ function ShockCard({ shock }: { shock: HistoricalShock }) {
               fontWeight: 700,
               letterSpacing: 1,
               textTransform: "uppercase" as const,
-              color: TEXT_COLORS.orange,
+              color: TEXT_COLORS.partial,
               marginRight: 8,
             }}
           >
